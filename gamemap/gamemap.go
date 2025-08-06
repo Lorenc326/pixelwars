@@ -120,6 +120,21 @@ func (gm *GameMap) ExecuteAction(player string, action Action) {
 								gm.Grid[dy][dx] = Cell{Type: "empty"}
 							}
 						}
+					case "attack":
+						target := &gm.Grid[dy][dx]
+						logrus.Infof("collect isAdjacent(x=%d, y=%d, dx=%d, dy=%d) target.Type=%s", x, y, dx, dy, target.Type)
+						if isAdjacent(x, y, dx, dy) && target.Type == "bot" && target.Energy > 0 {
+							gm.BotEnergy[action.ID]++
+							gm.Grid[y][x].Energy++
+
+							gm.BotEnergy[target.ID] -= 2
+							gm.Grid[dy][dx].Energy -= 2
+
+							if gm.Grid[dy][dx].Energy <= 0 {
+								gm.Grid[dy][dx] = Cell{Type: "empty"}
+							}
+						}
+
 					}
 				}
 				return

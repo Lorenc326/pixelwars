@@ -38,6 +38,19 @@ func (g *Game) Run() {
 	log.Println("Game over!")
 }
 
+func (g *Game) Scores() map[string]int {
+	scores := map[string]int{}
+	for id, energy := range g.Map.BotEnergy {
+		player, ok := g.Map.BotOwner[id]
+		if !ok {
+			log.Printf("unknown bot id %d", id)
+			continue
+		}
+		scores[player] += energy
+	}
+	return scores
+}
+
 func (g *Game) handleTurn(player gamemap.Player) {
 	body, _ := g.Map.ToJSON()
 
