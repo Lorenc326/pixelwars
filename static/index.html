@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Game Viewer</title>
+    <style>
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(20, 30px);
+        grid-template-rows: repeat(20, 30px);
+        gap: 1px;
+      }
+      .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center; 
+
+        width: 30px;
+        height: 30px;
+        background: #eee;
+      }
+      .bot-blue {
+        border-radius: 50%;
+        background: blue;
+        color: white;
+      }
+      .bot-red {
+        border-radius: 50%;
+        background: red;
+        color: white;
+      }
+      .energy {
+        background: green;
+        border-radius: 6px;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pixel Wars</h1>
+    <h2 id="turn"></h2>
+    <div id="grid"></div>
+
+    <script>
+      async function fetchState() {
+        const res = await fetch("/state");
+        const json = await res.json();
+        render(json.data, json.turn, json.scores, json.end);
+      }
+
+      function render(data, turn, scores, end) {
+        const turnDiv = document.getElementById("turn");
+        if (end) {
+          turnDiv.innerHTML = "The end!";
+        } else {
+          turnDiv.innerHTML = "Turn " + turn;
+        }
+
+        turnDiv.innerHTML += "  blue:" + scores.blue + "; red:" + scores.red;
+
+        const grid = document.getElementById("grid");
+        grid.innerHTML = "";
+        for (let y = 0; y < data.length; y++) {
+          for (let x = 0; x < data[y].length; x++) {
+            const cell = data[y][x];
+            const div = document.createElement("div");
+            div.classList.add("cell");
+            if (cell.type === "bot") {
+              div.classList.add("bot-" + cell.player);
+              div.title = `ID=${cell.id}`;
+              div.innerHTML = cell.energy;
+            } else if (cell.type === "energy") {
+              div.classList.add("energy");
+              div.innerHTML = cell.energy;
+            }
+            grid.appendChild(div);
+          }
+        }
+      }
+
+      setInterval(fetchState, 100);
+      fetchState();
+    </script>
+  </body>
+</html>
