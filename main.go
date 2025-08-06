@@ -16,6 +16,7 @@ func main() {
 
 	g := game.New(players)
 
+	http.Handle("/", http.FileServer(http.Dir("static")))
 	http.HandleFunc("/state", func(w http.ResponseWriter, r *http.Request) {
 		res, _ := json.Marshal(map[string]any{
 			"data":   g.Map.Grid,
