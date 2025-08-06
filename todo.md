@@ -1,4 +1,4 @@
-- [ ] add core tests
+- [x] add core tests
 - [ ] refactor entities
 - [ ] verify actions amount
 - [ ] add static tick timeout

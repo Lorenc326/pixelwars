@@ -18,12 +18,14 @@ const BotsPerPlayer = 5
 
 type Game struct {
 	Turn    int
+	Tick    time.Duration
 	Players []gamemap.Player
 	Map     *gamemap.GameMap
 }
 
 func New(players []gamemap.Player) *Game {
 	return &Game{
+		Turn:    1,
 		Players: players,
 		Map: gamemap.New(players, gamemap.Options{
 			Size:               MapSize,
@@ -34,13 +36,16 @@ func New(players []gamemap.Player) *Game {
 	}
 }
 
-func (g *Game) Run() {
+func (g *Game) Run(onTurnsEnd func(*Game)) {
 	for g.Map.TotalEnergyLeft() > 0 {
 		player := g.Players[g.Turn%len(g.Players)]
 		log.Printf("Turn %d — %s", g.Turn, player.Name)
 		g.handleTurn(player)
 		g.Turn++
-		time.Sleep(time.Millisecond * 300)
+		if onTurnsEnd != nil {
+			onTurnsEnd(g)
+		}
+		time.Sleep(g.Tick)
 	}
 
 	log.Println("Game over!")
@@ -48,13 +53,13 @@ func (g *Game) Run() {
 
 func (g *Game) Scores() map[string]int {
 	scores := map[string]int{}
-	for id, energy := range g.Map.BotEnergy {
-		player, ok := g.Map.BotOwner[id]
-		if !ok {
-			log.Printf("unknown bot id %d", id)
-			continue
+	for y := 0; y < g.Map.Size; y++ {
+		for x := 0; x < g.Map.Size; x++ {
+			cell := g.Map.Grid[y][x]
+			if cell.Type == "bot" {
+				scores[cell.Player] += cell.Energy
+			}
 		}
-		scores[player] += energy
 	}
 	return scores
 }

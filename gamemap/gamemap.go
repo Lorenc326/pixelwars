@@ -16,8 +16,8 @@ type Cell struct {
 
 type Action struct {
 	ID          int    `json:"id"`
-	Type        string `json:"type"` // move | collect
-	Destination [2]int `json:"destination"`
+	Type        string `json:"type"`        // move | collect | attack
+	Destination [2]int `json:"destination"` // [x, y]
 }
 
 type Player struct {
@@ -26,10 +26,8 @@ type Player struct {
 }
 
 type GameMap struct {
-	Size      int
-	Grid      [][]Cell
-	BotEnergy map[int]int
-	BotOwner  map[int]string
+	Size int
+	Grid [][]Cell
 }
 
 type Options struct {
@@ -41,9 +39,7 @@ type Options struct {
 
 func New(players []Player, options Options) *GameMap {
 	gm := &GameMap{
-		BotEnergy: make(map[int]int),
-		BotOwner:  make(map[int]string),
-		Size:      options.Size,
+		Size: options.Size,
 	}
 
 	for y := 0; y < options.Size; y++ {
@@ -71,8 +67,6 @@ func New(players []Player, options Options) *GameMap {
 				if cell.Type == "empty" {
 					id := y*options.Size + x
 					gm.Grid[y][x] = Cell{Type: "bot", Player: p.Name, ID: id, Energy: 1}
-					gm.BotEnergy[id] = 1
-					gm.BotOwner[id] = p.Name
 					break
 				}
 			}
@@ -117,9 +111,7 @@ func (gm *GameMap) ExecuteAction(player string, action Action) {
 						target := &gm.Grid[dy][dx]
 						logrus.Infof("collect isAdjacent(x=%d, y=%d, dx=%d, dy=%d) target.Type=%s", x, y, dx, dy, target.Type)
 						if isAdjacent(x, y, dx, dy) && target.Type == "energy" && target.Energy > 0 {
-							gm.BotEnergy[action.ID]++
 							gm.Grid[y][x].Energy++
-
 							gm.Grid[dy][dx].Energy--
 							if gm.Grid[dy][dx].Energy == 0 {
 								gm.Grid[dy][dx] = Cell{Type: "empty"}
@@ -129,10 +121,7 @@ func (gm *GameMap) ExecuteAction(player string, action Action) {
 						target := &gm.Grid[dy][dx]
 						logrus.Infof("collect isAdjacent(x=%d, y=%d, dx=%d, dy=%d) target.Type=%s", x, y, dx, dy, target.Type)
 						if isAdjacent(x, y, dx, dy) && target.Type == "bot" && target.Energy > 0 {
-							gm.BotEnergy[action.ID]++
 							gm.Grid[y][x].Energy++
-
-							gm.BotEnergy[target.ID] -= 2
 							gm.Grid[dy][dx].Energy -= 2
 
 							if gm.Grid[dy][dx].Energy <= 0 {

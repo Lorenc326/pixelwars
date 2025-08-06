@@ -32,5 +32,5 @@ func main() {
 	go http.ListenAndServe(":8080", nil)
 
 	time.Sleep(2 * time.Second)
-	g.Run()
+	g.Run(nil)
 }
