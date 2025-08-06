@@ -1,0 +1,6 @@
+- [ ] add core tests
+- [ ] refactor entities
+- [ ] verify actions amount
+- [ ] add static tick timeout
+- [ ] refine UI?
+- [ ] add swagger docs
