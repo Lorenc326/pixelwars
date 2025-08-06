@@ -11,6 +11,11 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+const MapSize = 20
+const InitialEnergyCells = 30
+const MaxEnergyInCell = 10
+const BotsPerPlayer = 5
+
 type Game struct {
 	Turn    int
 	Players []gamemap.Player
@@ -20,13 +25,16 @@ type Game struct {
 func New(players []gamemap.Player) *Game {
 	return &Game{
 		Players: players,
-		Map:     gamemap.New(players),
+		Map: gamemap.New(players, gamemap.Options{
+			Size:               MapSize,
+			InitialEnergyCells: InitialEnergyCells,
+			MaxEnergyInCell:    MaxEnergyInCell,
+			BotsPerPlayer:      BotsPerPlayer,
+		}),
 	}
 }
 
 func (g *Game) Run() {
-	time.Sleep(time.Second)
-
 	for g.Map.TotalEnergyLeft() > 0 {
 		player := g.Players[g.Turn%len(g.Players)]
 		log.Printf("Turn %d — %s", g.Turn, player.Name)

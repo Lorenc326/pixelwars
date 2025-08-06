@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/lorenc326/pixelwars/game"
 	"github.com/lorenc326/pixelwars/gamemap"
@@ -28,7 +29,8 @@ func main() {
 		w.Write(res)
 	})
 
-	go g.Run()
+	go http.ListenAndServe(":8080", nil)
 
-	http.ListenAndServe(":8080", nil)
+	time.Sleep(2 * time.Second)
+	g.Run()
 }

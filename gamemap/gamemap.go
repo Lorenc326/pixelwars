@@ -7,10 +7,6 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-const MapSize = 20
-const InitialEnergyCells = 30
-const MaxEnergyInCell = 10
-
 type Cell struct {
 	Type   string `json:"type"` // empty | bot | energy
 	Energy int    `json:"energy"`
@@ -30,41 +26,50 @@ type Player struct {
 }
 
 type GameMap struct {
-	Grid      [MapSize][MapSize]Cell
+	Size      int
+	Grid      [][]Cell
 	BotEnergy map[int]int
 	BotOwner  map[int]string
 }
 
-func New(players []Player) *GameMap {
+type Options struct {
+	Size               int
+	InitialEnergyCells int
+	MaxEnergyInCell    int
+	BotsPerPlayer      int
+}
+
+func New(players []Player, options Options) *GameMap {
 	gm := &GameMap{
 		BotEnergy: make(map[int]int),
 		BotOwner:  make(map[int]string),
+		Size:      options.Size,
 	}
 
-	for y := 0; y < MapSize; y++ {
-		for x := 0; x < MapSize; x++ {
+	for y := 0; y < options.Size; y++ {
+		for x := 0; x < options.Size; x++ {
 			gm.Grid[y][x] = Cell{Type: "empty"}
 		}
 	}
 
 	placed := 0
-	for placed < InitialEnergyCells {
-		x, y := rand.Intn(MapSize), rand.Intn(MapSize)
+	for placed < options.InitialEnergyCells {
+		x, y := rand.Intn(options.Size), rand.Intn(options.Size)
 		cell := &gm.Grid[y][x]
 		if cell.Type == "empty" {
 			cell.Type = "energy"
-			cell.Energy = rand.Intn(MaxEnergyInCell) + 1
+			cell.Energy = rand.Intn(options.MaxEnergyInCell) + 1
 			placed++
 		}
 	}
 
 	for _, p := range players {
-		for i := 0; i < 5; i++ {
+		for i := 0; i < options.BotsPerPlayer; i++ {
 			for {
-				x, y := rand.Intn(MapSize), rand.Intn(MapSize)
+				x, y := rand.Intn(options.Size), rand.Intn(options.Size)
 				cell := &gm.Grid[y][x]
 				if cell.Type == "empty" {
-					id := y*MapSize + x
+					id := y*options.Size + x
 					gm.Grid[y][x] = Cell{Type: "bot", Player: p.Name, ID: id, Energy: 1}
 					gm.BotEnergy[id] = 1
 					gm.BotOwner[id] = p.Name
@@ -94,13 +99,13 @@ func (gm *GameMap) TotalEnergyLeft() int {
 }
 
 func (gm *GameMap) ExecuteAction(player string, action Action) {
-	for y := 0; y < MapSize; y++ {
-		for x := 0; x < MapSize; x++ {
+	for y := 0; y < gm.Size; y++ {
+		for x := 0; x < gm.Size; x++ {
 			cell := &gm.Grid[y][x]
 			if cell.Type == "bot" && cell.ID == action.ID && cell.Player == player {
 				logrus.Info("action triggered")
 				dx, dy := action.Destination[0], action.Destination[1]
-				if isValid(dx, dy, MapSize) {
+				if isValid(dx, dy, gm.Size) {
 					switch action.Type {
 					case "move":
 						logrus.Infof("move isAdjacent(x=%d, y=%d, dx=%d, dy=%d)", x, y, dx, dy)
